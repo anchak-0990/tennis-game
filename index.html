@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🎾 ТЕНІС — Anchak Games</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+  #wrap{max-width:1080px;margin:0 auto;padding:8px;background:#07140d;min-height:100vh}
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  #catalogBtn{background:#123c2a;color:#b9ffd9;border:1px solid #2e7d5b;border-radius:10px;padding:7px 12px;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+  #hud{flex:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:14px;min-width:180px}
+  .pill{background:#0d2b1e;border:1px solid #2e7d5b;border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .iconBtn{background:#123c2a;color:#fff;border:1px solid #2e7d5b;border-radius:10px;padding:7px 11px;font-size:16px;cursor:pointer;font-weight:700}
+  #playRow{display:flex;gap:0;align-items:stretch;justify-content:center;background:#000;border-radius:14px}
+  #stageWrap{position:relative;flex:1;min-width:0;max-width:960px;aspect-ratio:16/9;background:#14532d;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);border:1px solid #4ade80;color:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:clamp(12px,2.4vw,17px);pointer-events:none;z-index:4;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+  .sideBar{display:none;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 6px;min-width:76px}
+  #bottomBar{display:none;background:#000;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-radius:0 0 14px 14px}
+  .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
+  .pad button,.hitBtn{touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid #2e7d5b;background:#0d2b1e;color:#fff;border-radius:14px;font-weight:900;cursor:pointer}
+  .pad button{font-size:20px}
+  .pad button:active,.hitBtn:active{background:#16a34a}
+  .hitBtn{width:84px;height:84px;border-radius:50%;font-size:16px;background:linear-gradient(180deg,#facc15,#eab308);color:#422006;border-color:#fde047}
+  @media (pointer:coarse), (max-width:900px){
+    @media (orientation:landscape){ .sideBar{display:flex} #bottomBar{display:none!important} }
+    @media (orientation:portrait){ .sideBar{display:none!important} #bottomBar{display:flex} }
+  }
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,20,12,.78);z-index:5;padding:10px;overflow-y:auto}
+  .hidden{display:none!important}
+  .panel{background:linear-gradient(160deg,#0e3524,#082416);border:2px solid #35a06b;border-radius:18px;padding:16px 18px;max-width:700px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:100%;overflow-y:auto}
+  .panel h1{margin:0 0 4px;font-size:clamp(26px,5vw,42px);letter-spacing:1px}
+  .panel h2{margin:0 0 8px;font-size:clamp(20px,4vw,30px)}
+  .sub{color:#b9ffd9;margin:4px 0 12px;font-size:15px;line-height:1.45}
+  .bigBtn{display:block;width:100%;margin:8px 0;padding:14px;border:none;border-radius:14px;background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;font-size:19px;font-weight:900;cursor:pointer}
+  .bigBtn:active{transform:scale(.98)}
+  .bigBtn:disabled{opacity:.45;cursor:default}
+  .ghostBtn{display:block;width:100%;margin:8px 0;padding:11px;border:1px solid #35a06b;border-radius:14px;background:#0d2b1e;color:#d1fae5;font-size:16px;font-weight:700;cursor:pointer}
+  .modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+  @media(max-width:560px){.modeGrid{grid-template-columns:1fr}}
+  .modeBtn{border:2px solid #2e7d5b;background:#0a2a1b;color:#d1fae5;border-radius:14px;padding:13px 10px;cursor:pointer;font-weight:900;font-size:18px;line-height:1.35;text-align:center}
+  .modeBtn small{display:block;font-weight:600;font-size:13px;color:#9fd8ba;margin-top:4px}
+  .modeBtn.sel{border-color:#facc15;background:#14532d;box-shadow:0 0 0 2px #facc15 inset}
+  .career{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0}
+  .step{appearance:none;background:#0a2a1b;border:2px solid #2e7d5b;border-radius:999px;min-height:44px;padding:10px 14px;font:inherit;font-size:13px;line-height:1.2;color:#9fd8ba;cursor:pointer;touch-action:manipulation}
+  .step.done{background:#14532d;color:#d1fae5;border-color:#4ade80}
+  .step.now{background:#facc15;color:#422006;border-color:#fde047;font-weight:800}
+  .step.selected{box-shadow:0 0 0 3px #fff;border-color:#fff;font-weight:900}
+  .step.locked{opacity:.55}
+  .trainRow{display:flex;align-items:center;gap:10px;background:#0a2a1b;border:1px solid #2e7d5b;border-radius:13px;padding:10px 12px;margin:8px 0;text-align:left}
+  .trainRow .info{flex:1;font-size:14px;line-height:1.4}
+  .trainRow .info b{font-size:16px}
+  .trainBtn{border:none;border-radius:11px;padding:11px 14px;background:linear-gradient(180deg,#facc15,#eab308);color:#422006;font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}
+  .trainBtn:disabled{opacity:.45;cursor:default;background:#365}
+  .help{text-align:left;font-size:14px;line-height:1.55;color:#d1fae5;background:#0a2a1b;border:1px solid #2e7d5b;border-radius:13px;padding:11px 14px;margin:10px 0}
+  #hint{color:#9fd8ba;font-size:13px;text-align:center;margin:7px 0 0;line-height:1.45}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar">
+    <a id="catalogBtn" href="https://anchak-0990.github.io/anchak-games/">← До каталогу</a>
+    <div id="hud">
+      <span class="pill" id="hudMode">🎾 ТЕНІС</span>
+      <span class="pill" id="hudScore">Рахунок —</span>
+      <span class="pill" id="hudCoins">🪙 0</span>
+    </div>
+    <button class="iconBtn" id="soundBtn" title="Звук">🔊</button>
+    <button class="iconBtn" id="pauseBtn" title="Пауза (P)">⏸</button>
+  </div>
+
+  <div id="playRow">
+    <div class="sideBar" id="leftBar">
+      <div class="pad">
+        <span></span><button data-k="up">▲</button><span></span>
+        <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
+      </div>
+    </div>
+    <div id="stageWrap">
+      <canvas id="cv" width="960" height="540"></canvas>
+      <div id="banner" class="hidden"></div>
+
+      <div class="overlay" id="menuOv">
+        <div class="panel">
+          <h1>🎾 ТЕНІС</h1>
+          <p class="sub">Один теніс — два види: <b>великий теніс</b> на корті й <b>настільний теніс</b> на столі.
+          Обери вид усередині, проходь турніри від двору до великого турніру, тренуйся й перемагай сильніших суперників.</p>
+          <button class="bigBtn" id="continueBtn">▶ ПРОДОВЖИТИ</button>
+          <button class="ghostBtn" id="restartBtn">↺ ЗАНОВО</button>
+          <div class="help">
+            <b>Як грати простими словами:</b> біжи до м'яча (WASD або стрілки), бий пробілом.
+            М'яч має перелетіти сітку й відскочити на половині суперника всередині ліній.
+            Два відскоки на твоїй половині — очко супернику. Попадання в сітку або за лінії (аут) — теж очко супернику.
+            На подачі натисни удар, щоб підкинути м'яч, і ще раз — коли позначка в зеленій зоні.
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="careerOv">
+        <div class="panel">
+          <h2>🏆 Кар'єра</h2>
+          <div class="modeGrid">
+            <button class="modeBtn" id="modeBig">🎾 Великий теніс<small>Корт, гейми 15–30–40, сет до 4 геймів, дві подачі</small></button>
+            <button class="modeBtn" id="modeTt">🏓 Настільний теніс<small>Стіл, партії до 11 очок, подача міняється кожні 2 очки</small></button>
+          </div>
+          <div class="career" id="stageSteps"></div>
+          <p class="sub" id="stageInfo"></p>
+          <button class="bigBtn" id="startBtn">▶ ГРАТИ МАТЧ</button>
+          <button class="ghostBtn" id="trainBtn">💪 Тренування</button>
+          <button class="ghostBtn" id="careerBackBtn">← До меню</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="trainOv">
+        <div class="panel">
+          <h2>💪 Тренування</h2>
+          <p class="sub" id="trainCoins"></p>
+          <div id="trainRows"></div>
+          <p class="sub">Кожна навичка — максимум 10/10. На кнопці видно, що саме дасть наступний рівень і скільки він коштує.
+          На максимумі або без монет кнопка вимкнена й гроші не списуються.</p>
+          <button class="ghostBtn" id="trainBackBtn">← Назад</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="pauseOv">
+        <div class="panel">
+          <h2>⏸ Пауза</h2>
+          <div class="help" id="pauseInfo"></div>
+          <button class="bigBtn" id="resumeBtn">▶ ПРОДОВЖИТИ МАТЧ</button>
+          <button class="ghostBtn" id="quitBtn">✖ Залишити матч (без нагороди)</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="endOv">
+        <div class="panel">
+          <h2 id="endTitle"></h2>
+          <p class="sub" id="endText"></p>
+          <button class="bigBtn" id="endCareerBtn">🏆 До кар'єри</button>
+          <button class="ghostBtn" id="endTrainBtn">💪 Тренування</button>
+          <button class="ghostBtn" id="endRematchBtn">↺ Реванш</button>
+        </div>
+      </div>
+    </div>
+    <div class="sideBar" id="rightBar">
+      <button class="hitBtn" data-k="hit">УДАР</button>
+    </div>
+  </div>
+  <div id="bottomBar">
+    <div class="pad">
+      <span></span><button data-k="up">▲</button><span></span>
+      <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
+    </div>
+    <button class="hitBtn" data-k="hit">УДАР</button>
+  </div>
+  <p id="hint">⌨️ Рух: WASD або стрілки • Удар/подача: пробіл (дублі: J, Enter) • Пауза: P або Esc.
+  Стрілкою вліво/вправо під час удару цілишся в кут, вгору — глибше й сильніше, вниз — коротше й безпечніше.</p>
+</div>
+<script>
+"use strict";
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+/* ===== Дані: етапи кар'єри (цифри чесні: швидкість, помилки, глядачі) ===== */
+const STAGES=[
+ {name:'Двір / шкільний корт',short:'Двір',opp:'Остап',oppFull:'Остап, сусід по двору',aud:12, aiSpeed:252,aiErr:0.30,serveErr:0.30,ball:430,reward:70},
+ {name:'Міський турнір',short:'Місто',opp:'Марко',oppFull:'Марко з міської секції',aud:120,aiSpeed:302,aiErr:0.26,serveErr:0.24,ball:470,reward:110},
+ {name:'Академія',short:'Академія',opp:'Софія',oppFull:'Софія з тенісної академії',aud:600,aiSpeed:356,aiErr:0.21,serveErr:0.18,ball:515,reward:160},
+ {name:'Професійний тур',short:'Профі-тур',opp:'Данило',oppFull:'Данило, гравець професійного туру',aud:4000,aiSpeed:412,aiErr:0.16,serveErr:0.13,ball:560,reward:230},
+ {name:'Великий турнір',short:'Великий турнір',opp:'Віктор',oppFull:'Віктор, чемпіон великого турніру',aud:15000,aiSpeed:468,aiErr:0.12,serveErr:0.09,ball:610,reward:340}
+];
+const MODES={
+ big:{label:'🎾 Великий теніс',court:{x0:190,x1:770,y0:64,y1:476,netY:270,netH:26,grav:900,reach:64,svcY0:168,svcY1:372},
+      rules:'Гейми: 15–30–40, за рівності «рівно», треба різниця у 2 очки. Сет — до 4 геймів (скорочений матч), за 3:3 — тай-брейк до 7. Дві спроби подачі; подача має впасти в потрібний квадрат подачі навхрест.'},
+ tt:{label:'🏓 Настільний теніс',court:{x0:305,x1:655,y0:92,y1:448,netY:270,netH:18,grav:1150,reach:78,svcY0:270,svcY1:270},
+      rules:'Партія до 11 очок, треба різниця у 2. Матч — до 2 виграних партій. Подача міняється кожні 2 очки (після 10:10 — кожне очко). Подача спочатку відскакує на своїй половині столу, потім на чужій. Бити м\'яч до відскоку на столі не можна.'}
+};
+const TRAIN=[
+ {key:'legs',icon:'🦵',name:'Швидкість ніг',desc:l=>'Рух по корту: '+(100+4*l)+'% від базового',gain:l=>'рух '+(100+4*l)+'% → '+(104+4*l)+'%'},
+ {key:'power',icon:'💥',name:'Сила удару',desc:l=>'Швидкість твого м\'яча: '+(100+Math.round(3.5*l))+'%',gain:l=>'м\'яч '+(100+Math.round(3.5*l))+'% → '+(100+Math.round(3.5*(l+1)))+'%'},
+ {key:'acc',icon:'🎯',name:'Точність',desc:l=>'Розкид прицілу: −'+Math.round(4.5*l)+'%',gain:l=>'розкид −'+Math.round(4.5*l)+'% → −'+Math.round(4.5*(l+1))+'%'},
+ {key:'serve',icon:'🚀',name:'Подача',desc:l=>'Зелена зона таймінгу ширша на '+(6*l)+'%, подача швидша на '+(2*l)+'%',gain:l=>'зона +'+(6*l)+'% → +'+(6*(l+1))+'%, швидкість +'+(2*l)+'% → +'+(2*(l+1))+'%'}
+];
+const trainCost=l=>40+l*35;
+
+/* ===== Збереження ===== */
+const SAVE_KEY='tennis-anchak-v1';
+function freshSave(){return{coins:80,stats:{legs:0,power:0,acc:0,serve:0},unlock:{big:1,tt:1},wins:{big:0,tt:0},champ:{big:false,tt:false},muted:false,started:false};}
+let S=freshSave();
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);S=Object.assign(freshSave(),p);S.stats=Object.assign(freshSave().stats,p.stats||{});S.unlock=Object.assign({big:1,tt:1},p.unlock||{});S.champ=Object.assign({big:false,tt:false},p.champ||{});S.wins=Object.assign({big:0,tt:0},p.wins||{});}}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+window.addEventListener('beforeunload',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+
+/* ===== Звук WebAudio (лише після жесту) ===== */
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function beep(f,d,type,g){if(S.muted)return;const ac=audio();if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||0.08,ac.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}
+const sndHit=()=>beep(190,0.09,'triangle',0.14),sndBounce=()=>beep(320,0.05,'sine',0.05),
+      sndNet=()=>beep(90,0.18,'square',0.07),sndPoint=()=>{beep(660,0.12,'sine',0.09);setTimeout(()=>beep(880,0.16,'sine',0.09),110);},
+      sndFault=()=>beep(160,0.2,'sawtooth',0.05),sndWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.22,'triangle',0.1),i*140));};
+
+/* ===== Стан ===== */
+let screen='menu',selMode='big',selStage=0,paused=false,restartArm=false,trainFrom='career';
+let M=null;
+const keys={};
+function court(){return MODES[M?M.mode:selMode].court;}
+function playerSpeed(){return 335*(1+0.04*S.stats.legs);}
+function banner(t,ms){const b=$('banner');b.textContent=t;b.classList.remove('hidden');clearTimeout(banner._t);if(ms)banner._t=setTimeout(()=>b.classList.add('hidden'),ms);}
+function hideBanner(){$('banner').classList.add('hidden');}
+
+function newMatch(mode,stage){
+  const c=MODES[mode].court;
+  M={mode,stage,phase:'serveWait',timer:1.0,server:Math.random()<0.5?0:1,firstServer:0,serveNum:1,
+     pts:[0,0],games:[0,0],sets:[0,0],tiebreak:false,totalPts:0,pointsWon:0,over:false,rewarded:false,
+     player:{x:480,y:c.y1+18,swing:0,cool:0},ai:{x:480,y:c.y0-18,swing:0,cool:0,react:0,tx:480,ty:c.y0-18},
+     ball:{x:480,y:270,z:20,vx:0,vy:0,vz:0,active:false,lastHit:-1,bounces:0,bounceSide:-1,isServe:false,serveStep:0,quality:'good',dead:false},
+     toss:{active:false,t:0},msg:''};
+  M.firstServer=M.server;
+  setupServe();
+  banner((M.server===0?'Подає Анчак':'Подає '+STAGES[stage].opp)+' • '+STAGES[stage].name,2200);
+}
+function homePos(who){const c=court();return who===0?{x:480,y:c.y1+18}:{x:480,y:c.y0-18};}
+function serveSideX(){ // 0 = правий квадрат (парні очки), 1 = лівий
+  const played=M.tiebreak?M.pts[0]+M.pts[1]:M.pts[0]+M.pts[1];
+  return played%2;
+}
+function setupServe(){
+  const c=court();M.phase='serveWait';M.timer=M.server===1?1.1:0;M.toss.active=false;
+  const side=serveSideX();
+  const sx=480+(side===0?-70:70)*(M.server===0?1:-1);
+  if(M.server===0){M.player.x=sx;M.player.y=c.y1+16;}else{M.ai.x=sx;M.ai.y=c.y0-16;}
+  const rec=M.server===0?M.ai:M.player, rh=homePos(M.server===0?1:0);
+  rec.x=rh.x+(side===0?60:-60)*(M.server===0?1:-1);rec.y=rh.y;
+  const srv=M.server===0?M.player:M.ai;
+  M.ball={x:srv.x,y:srv.y,z:24,vx:0,vy:0,vz:0,active:false,lastHit:-1,bounces:0,bounceSide:-1,isServe:true,serveStep:0,quality:'good',dead:false};
+  updateHUD();
+}
+
+/* ===== Рахунок ===== */
+function bigPointLabel(){
+  if(M.tiebreak)return 'Тай-брейк '+M.pts[0]+':'+M.pts[1];
+  const names=['0','15','30','40'],a=M.pts[0],b=M.pts[1];
+  if(a>=3&&b>=3){if(a===b)return 'Рівно (40:40)';return a>b?'Перевага Анчака':'Перевага суперника';}
+  return names[Math.min(a,3)]+':'+names[Math.min(b,3)];
+}
+function scoreText(){
+  if(!M)return'Рахунок —';
+  if(M.mode==='big')return 'Гейми '+M.games[0]+':'+M.games[1]+' • '+bigPointLabel()+(M.serveNum===2?' • 2-га подача':'');
+  return 'Партії '+M.sets[0]+':'+M.sets[1]+' • Очки '+M.pts[0]+':'+M.pts[1];
+}
+function updateHUD(){
+  $('hudCoins').textContent='🪙 '+S.coins;
+  $('hudMode').textContent=M?MODES[M.mode].label+' • '+STAGES[M.stage].name:'🎾 ТЕНІС';
+  $('hudScore').textContent=scoreText();
+  $('soundBtn').textContent=S.muted?'🔇':'🔊';
+}
+/* Повертає true, якщо матч завершено */
+function awardPoint(w,reason){
+  const opp=STAGES[M.stage].opp;
+  if(w===0)M.pointsWon++;
+  M.totalPts++;
+  let note=reason+' Очко '+(w===0?'Анчаку':'— '+opp)+'.';
+  if(M.mode==='tt'){
+    M.pts[w]++;
+    const a=M.pts[0],b=M.pts[1];
+    if((a>=11||b>=11)&&Math.abs(a-b)>=2){
+      M.sets[w]++;note+=' Партія '+(w===0?'Анчака':opp)+' ('+a+':'+b+')!';
+      M.pts=[0,0];M.totalPts=0;M.firstServer=1-M.firstServer;
+      if(M.sets[w]>=2){endMatch(w,note);return true;}
+    }
+    const deuce=M.pts[0]>=10&&M.pts[1]>=10;
+    const block=deuce?(M.pts[0]+M.pts[1]):Math.floor((M.pts[0]+M.pts[1])/2);
+    M.server=(M.firstServer+block)%2;
+  }else if(M.tiebreak){
+    M.pts[w]++;
+    const a=M.pts[0],b=M.pts[1];
+    if((a>=7||b>=7)&&Math.abs(a-b)>=2){M.games[w]++;endMatch(w,note+' Тай-брейк '+a+':'+b+' — сет і матч!');return true;}
+    const played=a+b;
+    M.server=played===0?M.firstServer:((Math.floor((played+1)/2)%2===0)?M.firstServer:1-M.firstServer);
+  }else{
+    M.pts[w]++;
+    const a=M.pts[0],b=M.pts[1];
+    if(a>=4||b>=4){
+      if(Math.abs(a-b)>=2){
+        M.games[w]++;note+=' Гейм '+(w===0?'Анчака':opp)+'!';
+        M.pts=[0,0];M.server=1-M.server;M.firstServer=M.server;
+        if(M.games[0]===3&&M.games[1]===3){M.tiebreak=true;note+=' 3:3 — тай-брейк до 7!';}
+        else if(M.games[w]>=4){endMatch(w,note+' Сет '+M.games[0]+':'+M.games[1]+' — матч завершено!');return true;}
+      }
+    }
+  }
+  M.serveNum=1;M.phase='pointEnd';M.timer=1.5;banner(note,1500);updateHUD();
+  if(w===0)sndPoint();else sndFault();
+  return false;
+}
+function endMatch(w,note){
+  M.over=true;M.phase='over';updateHUD();
+  let reward=0;
+  if(!M.rewarded){
+    M.rewarded=true;
+    const st=STAGES[M.stage];
+    if(w===0){
+      reward=st.reward+M.pointsWon;
+      S.wins[M.mode]++;
+      if(M.stage+1>=S.unlock[M.mode]&&S.unlock[M.mode]<5)S.unlock[M.mode]=M.stage+2;
+      if(M.stage===4)S.champ[M.mode]=true;
+    }else{
+      reward=15+(M.mode==='big'?M.games[0]*10:M.sets[0]*25)+M.pointsWon;
+    }
+    S.coins+=reward;save();
+  }
+  const finalScore=M.mode==='big'?('Гейми '+M.games[0]+':'+M.games[1]):('Партії '+M.sets[0]+':'+M.sets[1]);
+  $('endTitle').textContent=w===0?(M.stage===4?'🏆 ЧЕМПІОН ВЕЛИКОГО ТУРНІРУ!':'🎉 Перемога!'):'😔 Поразка';
+  let extra='';
+  if(w===0&&M.stage<4)extra=' Відкрито наступний етап: «'+STAGES[M.stage+1].name+'».';
+  if(w===0&&M.stage===4)extra=' Ти пройшов усю кар\'єру в цьому виді тенісу! Можна грати реванші й другий вид.';
+  if(w===1)extra=' Нічого страшного: потренуйся й спробуй ще — етап лишається відкритим.';
+  $('endText').textContent=note+' Підсумок: '+finalScore+'. Нагорода: +'+reward+' монет (уже зараховано; у неї входять і очки, які ти виграв: '+M.pointsWon+').'+extra;
+  banner(w===0?'🏆 Перемога!':'Матч завершено',2000);
+  if(w===0)sndWin();
+  setTimeout(()=>{if(M&&M.over)show('end');},900);
+  updateHUD();
+}
+function faultServe(reason){
+  if(M.serveNum===1){
+    M.serveNum=2;M.phase='pointEnd';M.timer=1.2;
+    banner('❌ '+reason+' Перша подача не вдалася — є друга спроба.',1300);sndFault();updateHUD();
+  }else{
+    awardPoint(1-M.server,'❌ '+reason+' Дві невдалі подачі поспіль.');
+  }
+}
+
+/* ===== Удари й фізика ===== */
+function launch(who,tx,ty,speed,quality,opts){
+  opts=opts||{};const c=court(),b=M.ball,p=who===0?M.player:M.ai;
+  b.x=opts.fromX!==undefined?opts.fromX:p.x;b.y=opts.fromY!==undefined?opts.fromY:p.y;b.z=opts.z!==undefined?opts.z:26;
+  const dx=tx-b.x,dy=ty-b.y,dist=Math.max(60,Math.hypot(dx,dy));
+  const t=Math.max(0.5,dist/speed);
+  b.vx=dx/t;b.vy=dy/t;
+  b.vz=(0.5*c.grav*t*t-b.z)/t;
+  if(opts.netError)b.vz*=0.42;
+  b.active=true;b.dead=false;b.lastHit=who;b.bounces=0;b.bounceSide=-1;
+  b.isServe=!!opts.serve;b.serveStep=opts.serveStep||0;b.quality=quality;
+  b.targetX=tx;b.targetY=ty;
+  M.phase='rally';
+  if(who===0){M.ai.react=0.34-M.stage*0.045;M.ai.tx=tx;M.ai.ty=ty;}
+  sndHit();
+}
+function aimSigma(quality){
+  const base=quality==='perfect'?9:quality==='good'?19:36;
+  return base*(1-0.045*S.stats.acc)*(M.mode==='tt'?0.62:1);
+}
+function playerShot(quality){
+  const c=court(),st=STAGES[M.stage];
+  const left=keys.left,right=keys.right,up=keys.up,down=keys.down;
+  let tx=480+(left?-1:right?1:(M.ai.x<480?0.55:-0.55))*((c.x1-c.x0)/2-46);
+  let ty,spd;
+  if(M.mode==='big'){ty=up?c.y0+34:down?c.svcY0-26:(c.y0+c.svcY0)/2;spd=st.ball+70;}
+  else{ty=up?c.y0+26:down?c.netY-52:(c.y0+c.netY)/2;spd=st.ball+150;}
+  if(up)spd*=1.14;if(down)spd*=0.86;
+  if(quality==='perfect')spd*=1.10;if(quality==='late')spd*=0.9;
+  spd*=1+0.035*S.stats.power;
+  const sig=aimSigma(quality);
+  tx+=gauss()*sig;ty+=gauss()*sig*0.8;
+  launch(0,tx,ty,spd,quality);
+  if(quality==='perfect')banner('⭐ Ідеальний удар!',700);
+}
+function aiShot(){
+  const c=court(),st=STAGES[M.stage],b=M.ball;
+  const stretch=clamp(Math.hypot(M.ai.x-b.x,M.ai.y-b.y)/c.reach,0,1.6);
+  let err=st.aiErr+(b.quality==='perfect'?0.09:b.quality==='late'?-0.045:0.01)+(stretch>0.85?0.07:0)-S.stats.power*0.004;
+  err=clamp(err,0.03,0.75);
+  const roll=Math.random();
+  M.ai.swing=0.28;M.ai.cool=0.55;
+  if(roll<err){
+    const kind=Math.random();
+    if(kind<0.34){banner('💨 '+st.opp+' промахнувся повз м\'яч!',900);return;} // м'яч пролетить далі
+    if(kind<0.67){ // аут: ціль свідомо за лінію
+      const tx=(Math.random()<0.5?c.x0-55:c.x1+55),ty=c.y1-rnd(20,90);
+      launch(1,tx,ty,st.ball+40,'good');banner('🎯 '+st.opp+' б\'є в аут…',800);return;
+    }
+    launch(1,rnd(c.x0+60,c.x1-60),c.y1-70,st.ball+30,'good',{netError:true});banner('🕸 '+st.opp+' влучає в сітку…',800);return;
+  }
+  const away=M.player.x<480?1:-1;
+  let tx=480+away*rnd(0.25,0.92)*((c.x1-c.x0)/2-42);
+  let ty=M.mode==='big'?rnd(c.svcY1+20,c.y1-26):rnd(c.netY+46,c.y1-24);
+  if(Math.random()<0.16)ty=M.mode==='big'?c.svcY1+24:c.netY+40; // короткий м'яч
+  const sig=(26-M.stage*3.4)*(M.mode==='tt'?0.62:1);
+  tx+=gauss()*sig;ty+=gauss()*sig*0.7;
+  launch(1,tx,ty,(st.ball+55)*(M.mode==='tt'?1.28:1),'good');
+}
+function serveTargetBox(who){
+  const c=court(),side=serveSideX();
+  // квадрат навхрест: подавальник справа -> ціль зліва від центру на чужій половині
+  const dir=(side===0?-1:1)*(who===0?1:-1);
+  const cx=480+dir*((c.x1-c.x0)/4);
+  const cy=who===0?(c.netY+c.svcY0)/2:(c.netY+c.svcY1)/2;
+  return{cx,cy,dir};
+}
+function doServe(who,quality){
+  const c=court(),st=STAGES[M.stage];
+  const second=M.serveNum===2;
+  if(M.mode==='tt'){
+    // перший відскок на своїй половині, потім м'яч сам полетить на чужу (див. onBounce)
+    const ownY=who===0?c.y1-52:c.y0+52;
+    const errSig=quality==='perfect'?8:quality==='good'?20:44;
+    const tx=480+rnd(-70,70)+gauss()*errSig*(who===0?(1-0.04*S.stats.serve):1);
+    launch(who,tx,ownY,(second?430:520)*(who===0?1+0.02*S.stats.serve:1),quality,{serve:true,serveStep:1,z:34});
+    return;
+  }
+  const box=serveTargetBox(who);
+  let tx=box.cx,ty=box.cy;
+  if(who===0){if(keys.left)tx-=52;if(keys.right)tx+=52;}
+  else tx+=rnd(-52,52);
+  const sig=(quality==='perfect'?10:quality==='good'?30:66)*(who===0?(1-0.045*S.stats.serve):1)*(second?0.55:1);
+  tx+=gauss()*sig;ty+=gauss()*sig*0.62;
+  let spd=(second?st.ball-30:st.ball+120)*(quality==='perfect'?1.12:quality==='late'?0.88:1);
+  if(who===0)spd*=1+0.02*S.stats.serve;
+  launch(who,tx,ty,spd,quality,{serve:true,z:44,netError:quality==='late'&&Math.random()<0.35});
+}
+function aiServe(){
+  const st=STAGES[M.stage];
+  const faultP=st.serveErr*(M.serveNum===2?0.4:1);
+  const q=Math.random()<faultP?'late':(Math.random()<0.3?'perfect':'good');
+  M.ai.swing=0.28;doServe(1,q);
+}
+function tryHit(){
+  if(screen!=='game'||paused||!M||M.over)return;
+  audio();
+  const c=court(),b=M.ball,p=M.player;
+  if(M.phase==='serveWait'){
+    if(M.server!==0)return;
+    if(!M.toss.active){M.toss.active=true;M.toss.t=0;banner('🏐 Підкинув! Бий, коли позначка в зеленій зоні',1200);}
+    else{
+      const pos=tossPos(),zone=serveZone();
+      const d=Math.abs(pos-0.5);
+      const q=d<=zone?'perfect':d<=zone*2.6?'good':'late';
+      M.toss.active=false;p.swing=0.28;doServe(0,q);
+      banner(q==='perfect'?'⭐ Ідеальна подача!':q==='good'?'Подача пішла':'⚠️ Подача з ризиком…',800);
+    }
+    return;
+  }
+  if(M.phase!=='rally'||p.cool>0)return;
+  p.swing=0.28;p.cool=0.42;
+  const dist=Math.hypot(b.x-p.x,b.y-p.y);
+  if(!b.active||b.lastHit===0||b.y<c.netY-24||dist>c.reach){
+    if(b.active&&b.lastHit===1)banner('💨 Махнув повз м\'яч — підбіжи ближче!',800);
+    return;
+  }
+  // правила відскоку
+  if(b.bounces===0&&b.isServe){awardPoint(1,'🚫 Подачу не можна бити з льоту — дочекайся відскоку.');b.active=false;return;}
+  if(b.bounces===0&&M.mode==='tt'){awardPoint(1,'🚫 У настільному тенісі м\'яч треба бити після відскоку на столі.');b.active=false;return;}
+  const ratio=dist/c.reach;
+  const q=ratio<0.42&&b.z<70?'perfect':ratio<0.78?'good':'late';
+  playerShot(q);
+}
+function tossPos(){const t=M.toss.t%1.6;return t<0.8?t/0.8:1-(t-0.8)/0.8;}
+function serveZone(){return 0.085*(1+0.06*S.stats.serve);}
+
+function onBounce(){
+  const c=court(),b=M.ball;
+  const side=b.y<c.netY?1:0; // 1 = половина суперника (верх), 0 = гравця (низ)
+  const inX=b.x>=c.x0&&b.x<=c.x1, inY=b.y>=c.y0&&b.y<=c.y1;
+  sndBounce();
+  if(b.isServe&&M.mode==='tt'&&b.serveStep===1){
+    if(side!==M.server||!inX||!inY){faultServe('Подача не відскочила на своїй половині столу.');b.active=false;return;}
+    // другий політ — на половину суперника
+    const tx=480+rnd(-1,1)*((c.x1-c.x0)/2-40),ty=M.server===0?rnd(c.y0+30,c.netY-36):rnd(c.netY+36,c.y1-30);
+    const from=M.server===0?M.player:M.ai,keepX=b.x,keepY=b.y;
+    launch(M.server,tx,ty,M.serveNum===2?560:640,b.quality,{serve:true,serveStep:2,z:6,fromX:keepX,fromY:keepY});
+    return;
+  }
+  if(b.bounces===0){
+    if(b.isServe&&M.mode==='tt'){ // другий відскок подачі — на столі суперника
+      if(side!==1-M.server||!inX||!inY){faultServe('Подача не влучила на половину столу суперника.');b.active=false;return;}
+      b.bounces=1;b.bounceSide=side;banner('Подача на столі — приймай!',700);return;
+    }
+    if(b.isServe){ // великий теніс: квадрат подачі
+      const box=serveTargetBox(M.server);
+      const inBoxX=box.dir<0?(b.x>=c.x0&&b.x<=480):(b.x>=480&&b.x<=c.x1);
+      const inBoxY=M.server===0?(b.y>=c.svcY0&&b.y<=c.netY):(b.y>=c.netY&&b.y<=c.svcY1);
+      if(!(inBoxX&&inBoxY)){faultServe(b.y<c.y0||b.y>c.y1||!inX?'Подача в аут.':'Подача не в той квадрат.');b.active=false;return;}
+      b.bounces=1;b.bounceSide=side;banner('Подача в квадраті — приймай!',700);return;
+    }
+    const receiver=1-b.lastHit;
+    if(side!==receiver){awardPoint(receiver,'🚫 М\'яч відскочив на половині того, хто бив.');b.active=false;return;}
+    if(!inX||!inY){awardPoint(receiver,'🎯 Аут! М\'яч упав за лініями.');b.active=false;return;}
+    b.bounces=1;b.bounceSide=side;return;
+  }
+  // другий відскок на тій самій половині
+  if(side===b.bounceSide){awardPoint(b.lastHit,'🏐 Другий відскок — не встиг відбити.');b.active=false;}
+}
+function updateBall(dt){
+  const c=court(),b=M.ball;
+  if(!b.active)return;
+  const prevY=b.y;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=c.grav*dt;
+  // сітка
+  if((prevY-c.netY)*(b.y-c.netY)<0&&b.z<c.netH&&b.x>c.x0-30&&b.x<c.x1+30){
+    sndNet();b.active=false;
+    if(b.isServe)faultServe('Подача в сітку.');
+    else awardPoint(1-b.lastHit,'🕸 М\'яч у сітці.');
+    return;
+  }
+  if(b.z<=0&&b.vz<0){
+    b.z=0;b.vz=-b.vz*0.62;b.vx*=0.86;b.vy*=0.86;
+    onBounce();
+    if(!b.active)return;
+  }
+  // м'яч полетів далеко без відскоку або після відскоку в полі
+  const far=b.x<c.x0-130||b.x>c.x1+130||b.y<c.y0-130||b.y>c.y1+130;
+  if(far){
+    b.active=false;
+    if(b.bounces>=1)awardPoint(b.lastHit,'🏐 М\'яч пролетів повз — не відбили.');
+    else if(b.isServe)faultServe('Подача полетіла в аут.');
+    else awardPoint(1-b.lastHit,'🎯 Аут! М\'яч полетів за лінії без відскоку в полі.');
+  }
+}
+function updateAI(dt){
+  const c=court(),st=STAGES[M.stage],ai=M.ai,b=M.ball;
+  ai.swing=Math.max(0,ai.swing-dt);ai.cool=Math.max(0,ai.cool-dt);
+  let tx=480,ty=c.y0-18;
+  if(b.active&&b.lastHit===0){
+    if(ai.react>0)ai.react-=dt;
+    else{tx=clamp(b.targetX!==undefined?b.targetX:b.x,c.x0-30,c.x1+30);ty=clamp((b.targetY!==undefined?b.targetY:b.y)-26,c.y0-34,c.netY-26);}
+  }
+  const dx=tx-ai.x,dy=ty-ai.y,d=Math.hypot(dx,dy);
+  if(d>4){const s=Math.min(d,st.aiSpeed*dt);ai.x+=dx/d*s;ai.y+=dy/d*s;}
+  // удар суперника
+  if(M.phase==='rally'&&b.active&&b.lastHit===0&&ai.cool<=0&&b.y<c.netY+20){
+    const dist=Math.hypot(b.x-ai.x,b.y-ai.y);
+    const canHit=M.mode==='tt'?b.bounces>=1:(b.bounces>=1||(!b.isServe&&Math.random()<0.5));
+    if(dist<c.reach*0.92&&canHit&&b.z<95)aiShot();
+  }
+}
+function updatePlayer(dt){
+  const c=court(),p=M.player;
+  p.swing=Math.max(0,p.swing-dt);p.cool=Math.max(0,p.cool-dt);
+  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+  if(dx||dy){const n=Math.hypot(dx,dy),s=playerSpeed()*dt;p.x+=dx/n*s;p.y+=dy/n*s;}
+  p.x=clamp(p.x,c.x0-70,c.x1+70);
+  p.y=clamp(p.y,c.netY+16,c.y1+52);
+}
+function update(dt){
+  if(screen!=='game'||paused||!M)return;
+  if(M.phase==='pointEnd'){M.timer-=dt;updateBallVisual(dt);if(M.timer<=0&&!M.over)setupServe();return;}
+  if(M.phase==='over')return;
+  updatePlayer(dt);updateAI(dt);
+  if(M.phase==='serveWait'){
+    if(M.server===0&&M.toss.active)M.toss.t+=dt;
+    if(M.server===1){M.timer-=dt;if(M.timer<=0)aiServe();}
+    const srv=M.server===0?M.player:M.ai;
+    if(!M.ball.active){M.ball.x=srv.x;M.ball.y=srv.y;M.ball.z=26+(M.toss.active?Math.sin(tossPos()*Math.PI)*46:0);}
+    return;
+  }
+  updateBall(dt);
+}
+function updateBallVisual(dt){const b=M.ball;if(b.z>0||b.vz>0){b.x+=b.vx*dt*0.4;b.y+=b.vy*dt*0.4;b.z=Math.max(0,b.z+b.vz*dt);b.vz-=court().grav*dt;}}
+
+/* ===== Малювання ===== */
+function drawAudience(st){
+  // На екрані частина глядачів; чесна цифра — у підписі етапу й кар'єрі
+  const visual=[12,60,140,230,320][M?M.stage:selStage];
+  const cols=['#fbbf24','#60a5fa','#f472b6','#a7f3d0','#e5e7eb','#fca5a5'];
+  let seed=7;const srnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,960,44);
+  if(visual>60){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(0,44,54,452);ctx.fillRect(906,44,54,452);}
+  for(let i=0;i<visual;i++){
+    let x,y;
+    if(i<visual*0.62||visual<=60){x=14+srnd()*932;y=8+srnd()*30;}
+    else if(i%2===0){x=8+srnd()*40;y=58+srnd()*420;}
+    else{x=912+srnd()*40;y=58+srnd()*420;}
+    ctx.fillStyle=cols[i%cols.length];
+    ctx.beginPath();ctx.arc(x,y,visual>140?3.2:4.2,0,7);ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='bold 12px system-ui';ctx.textAlign='right';
+  ctx.fillText('👥 глядачів ≈ '+st.aud.toLocaleString('uk-UA')+(visual<st.aud?' (на екрані частина трибун)':''),952,532);
+  ctx.textAlign='left';
+}
+function drawCourt(){
+  const mode=M?M.mode:selMode,c=MODES[mode].court,st=STAGES[M?M.stage:selStage];
+  ctx.fillStyle=mode==='big'?'#166534':'#3b2f2f';ctx.fillRect(0,0,960,540);
+  if(mode==='tt'){ctx.fillStyle='#57453a';ctx.fillRect(0,44,960,496);}
+  drawAudience(st);
+  if(mode==='big'){
+    ctx.fillStyle='#1d7a3a';ctx.fillRect(c.x0-56,c.y0-30,(c.x1-c.x0)+112,(c.y1-c.y0)+60);
+    ctx.fillStyle='#2563eb';ctx.fillRect(c.x0,c.y0,c.x1-c.x0,c.y1-c.y0);
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(c.x0,c.y0,c.x1-c.x0,c.y1-c.y0);
+    ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(c.x0,c.svcY0);ctx.lineTo(c.x1,c.svcY0);ctx.moveTo(c.x0,c.svcY1);ctx.lineTo(c.x1,c.svcY1);
+    ctx.moveTo(480,c.svcY0);ctx.lineTo(480,c.svcY1);ctx.stroke();
+    // підсвітка квадрата подачі
+    if(M&&M.phase==='serveWait'){
+      const box=serveTargetBox(M.server);
+      ctx.fillStyle='rgba(250,204,21,.35)';
+      const bx=box.dir<0?c.x0:480,bw=480-c.x0;
+      const by=M.server===0?c.svcY0:c.netY,bh=c.netY-c.svcY0;
+      ctx.fillRect(bx,by,bw,bh);
+    }
+  }else{
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(c.x0-16,c.y0-10,(c.x1-c.x0)+32,(c.y1-c.y0)+26);
+    ctx.fillStyle='#1e40af';ctx.fillRect(c.x0,c.y0,c.x1-c.x0,c.y1-c.y0);
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(c.x0,c.y0,c.x1-c.x0,c.y1-c.y0);
+    ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480,c.y0);ctx.lineTo(480,c.y1);ctx.stroke();
+  }
+  // сітка
+  ctx.fillStyle='rgba(15,23,42,.85)';ctx.fillRect(c.x0-34,c.netY-5,(c.x1-c.x0)+68,10);
+  ctx.fillStyle='#fff';ctx.fillRect(c.x0-34,c.netY-6,(c.x1-c.x0)+68,3);
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 13px system-ui';
+  ctx.fillText(st.name,12,60);
+}
+function drawPlayer(p,color,label,isAI){
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(p.x,p.y+16,17,6,0,0,7);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,16,0,7);ctx.fill();
+  ctx.fillStyle='#fcd9b8';ctx.beginPath();ctx.arc(p.x,p.y-4,9,0,7);ctx.fill();
+  // ракетка
+  const ang=(isAI?0.7:-0.7)+(p.swing>0?Math.sin((0.28-p.swing)/0.28*Math.PI)*(isAI?-1.5:1.5):0);
+  const rx=p.x+Math.sin(ang)*26,ry=p.y+(isAI?1:-1)*Math.cos(ang)*22;
+  ctx.strokeStyle='#78350f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(rx,ry);ctx.stroke();
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(rx,ry,11,14,ang,0,7);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText(label,p.x,p.y+(isAI?-26:34));ctx.textAlign='left';
+}
+function draw(){
+  drawCourt();
+  if(!M){ // фон меню: корт обраного виду
+    drawPlayer({x:480,y:470,swing:0},'#16a34a','Анчак',false);
+    drawPlayer({x:480,y:80,swing:0},'#dc2626','Суперник',true);
+    ctx.fillStyle='#d9f99d';ctx.beginPath();ctx.arc(520,250,8,0,7);ctx.fill();
+    return;
+  }
+  const b=M.ball;
+  // мітка цілі м'яча (куди впаде) — допомагає встигнути
+  if(b.active&&b.bounces===0&&b.targetX!==undefined){
+    ctx.strokeStyle=b.lastHit===1?'rgba(250,204,21,.9)':'rgba(255,255,255,.45)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(b.targetX,b.targetY,11,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(b.targetX-7,b.targetY);ctx.lineTo(b.targetX+7,b.targetY);ctx.stroke();
+  }
+  drawPlayer(M.ai,'#dc2626',STAGES[M.stage].opp,true);
+  drawPlayer(M.player,'#16a34a','Анчак',false);
+  // тінь і м'яч
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(b.x,b.y+4,8,3.5,0,0,7);ctx.fill();
+  ctx.fillStyle=M.mode==='big'?'#d9f99d':'#ffffff';
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(b.x,b.y-b.z,M.mode==='big'?8:6.5,0,7);ctx.fill();ctx.stroke();
+  // шкала таймінгу подачі
+  if(M.phase==='serveWait'&&M.server===0){
+    const w=300,x=330,y=506,zone=serveZone();
+    ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-8,y-24,w+16,44);
+    ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+    ctx.fillText(M.toss.active?'Бий у зеленій зоні!':'Натисни УДАР, щоб підкинути м\'яч',480,y-8);
+    ctx.fillStyle='#7f1d1d';ctx.fillRect(x,y,w,12);
+    ctx.fillStyle='#eab308';ctx.fillRect(x+w*(0.5-zone*2.6),y,w*zone*5.2,12);
+    ctx.fillStyle='#22c55e';ctx.fillRect(x+w*(0.5-zone),y,w*zone*2,12);
+    if(M.toss.active){ctx.fillStyle='#fff';ctx.fillRect(x+w*tossPos()-2,y-3,4,18);}
+    ctx.textAlign='left';
+  }
+  if(M.phase==='serveWait'&&M.server===1){
+    ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(360,498,240,30);
+    ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+    ctx.fillText('Подає '+STAGES[M.stage].opp+' — готуйся приймати!',480,518);ctx.textAlign='left';
+  }
+}
+
+/* ===== Екрани ===== */
+const OVS={menu:'menuOv',career:'careerOv',train:'trainOv',pause:'pauseOv',end:'endOv'};
+function show(name){
+  screen=name==='end'||name==='pause'?'game':name;
+  for(const k in OVS)$(OVS[k]).classList.toggle('hidden',k!==name);
+  if(name==='game')for(const k in OVS)$(OVS[k]).classList.add('hidden');
+  updateHUD();
+}
+function renderCareer(){
+  $('modeBig').classList.toggle('sel',selMode==='big');
+  $('modeTt').classList.toggle('sel',selMode==='tt');
+  const unlocked=S.unlock[selMode];
+  if(selStage>=unlocked)selStage=unlocked-1;
+  const box=$('stageSteps');box.innerHTML='';
+  STAGES.forEach((st,i)=>{
+    const b=document.createElement('button');
+    b.className='step'+(i<unlocked-1||(i===4&&S.champ[selMode])?' done':i===unlocked-1?' now':' locked')+(i===selStage?' selected':'');
+    b.textContent=(i<unlocked?(i<unlocked-1||(i===4&&S.champ[selMode])?'✅ ':'▶ '):'🔒 ')+(i+1)+'. '+st.short;
+    b.onclick=()=>{audio();if(i<unlocked){selStage=i;renderCareer();}else banner('🔒 Спочатку виграй етап «'+STAGES[i-1].name+'» у цьому виді тенісу',1800);};
+    box.appendChild(b);
+  });
+  const st=STAGES[selStage];
+  $('stageInfo').innerHTML='<b>'+st.name+'</b> • суперник: '+st.oppFull+' • глядачів ≈ '+st.aud.toLocaleString('uk-UA')+
+    '<br>Нагорода за перемогу: '+st.reward+' монет + по 1 за кожне вигране очко.'+
+    '<br><small>'+MODES[selMode].rules+'</small>'+
+    (S.champ[selMode]?'<br>🏆 Цей вид тенісу вже пройдено до чемпіонства!':'');
+  updateHUD();
+}
+function renderTrain(){
+  $('trainCoins').textContent='🪙 Монет: '+S.coins+' • Тренування спільне для великого й настільного тенісу.';
+  const box=$('trainRows');box.innerHTML='';
+  TRAIN.forEach(t=>{
+    const lvl=S.stats[t.key],cost=trainCost(lvl),max=lvl>=10;
+    const row=document.createElement('div');row.className='trainRow';
+    row.innerHTML='<div class="info"><b>'+t.icon+' '+t.name+' — '+lvl+'/10</b><br>'+t.desc(lvl)+
+      (max?'<br>МАКС: далі покращувати нікуди.':'<br>Наступний рівень: '+t.gain(lvl))+'</div>';
+    const btn=document.createElement('button');btn.className='trainBtn';
+    btn.textContent=max?'МАКС 10/10':'⬆ '+cost+' 🪙';
+    btn.disabled=max||S.coins<cost;
+    if(!max&&S.coins<cost)btn.title='Не вистачає монет';
+    btn.onclick=()=>{
+      const l=S.stats[t.key];
+      if(l>=10||S.coins<trainCost(l))return; // без ефекту — без списання
+      S.coins-=trainCost(l);S.stats[t.key]++;save();audio();beep(784,0.15,'triangle',0.1);
+      renderTrain();updateHUD();
+    };
+    row.appendChild(btn);box.appendChild(row);
+  });
+}
+function renderMenu(){
+  $('continueBtn').textContent=S.started?'▶ ПРОДОВЖИТИ':'▶ ГРАТИ';
+  $('restartBtn').style.display=S.started?'block':'none';
+  $('restartBtn').textContent=restartArm?'⚠️ Точно почати заново? Натисни ще раз — прогрес зникне':'↺ ЗАНОВО';
+}
+
+/* ===== Керування ===== */
+const KEYMAP={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
+window.addEventListener('keydown',e=>{
+  if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;e.preventDefault();}
+  if(e.code==='Space'||e.code==='KeyJ'||e.code==='Enter'){if(!e.repeat)tryHit();e.preventDefault();}
+  if(e.code==='KeyP'||e.code==='Escape')togglePause();
+});
+window.addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
+document.querySelectorAll('[data-k]').forEach(btn=>{
+  const k=btn.dataset.k;
+  const on=e=>{e.preventDefault();audio();if(k==='hit')tryHit();else keys[k]=true;};
+  const off=e=>{e.preventDefault();if(k!=='hit')keys[k]=false;};
+  btn.addEventListener('pointerdown',on);
+  btn.addEventListener('pointerup',off);
+  btn.addEventListener('pointerleave',off);
+  btn.addEventListener('pointercancel',off);
+});
+function togglePause(){
+  if(screen!=='game'||!M||M.over)return;
+  paused=!paused;
+  if(paused){
+    $('pauseInfo').innerHTML='<b>'+MODES[M.mode].label+' • '+STAGES[M.stage].name+'</b><br>Рахунок: '+scoreText()+
+      '<br>Тренування: 🦵 '+S.stats.legs+'/10 • 💥 '+S.stats.power+'/10 • 🎯 '+S.stats.acc+'/10 • 🚀 '+S.stats.serve+'/10'+
+      '<br>'+MODES[M.mode].rules+
+      '<br>Рух: WASD/стрілки. Удар: пробіл, J або Enter. Цілення: тримай ◀ ▶ під час удару, ▲ — глибше, ▼ — коротше.';
+    show('pause');screen='game';
+  }else{show('game');}
+}
+$('pauseBtn').onclick=()=>{audio();togglePause();};
+$('resumeBtn').onclick=()=>{audio();togglePause();};
+$('quitBtn').onclick=()=>{audio();paused=false;M=null;hideBanner();renderCareer();show('career');};
+$('soundBtn').onclick=()=>{S.muted=!S.muted;save();updateHUD();if(!S.muted){audio();beep(660,0.1,'sine',0.08);}};
+$('continueBtn').onclick=()=>{audio();S.started=true;save();restartArm=false;selStage=S.unlock[selMode]-1;renderCareer();show('career');};
+$('restartBtn').onclick=()=>{
+  audio();
+  if(!restartArm){restartArm=true;renderMenu();return;}
+  const muted=S.muted;S=freshSave();S.muted=muted;S.started=true;save();restartArm=false;M=null;
+  selStage=0;renderCareer();show('career');banner('↺ Почато заново: 80 монет, тренування з нуля',2000);
+};
+$('modeBig').onclick=()=>{audio();selMode='big';selStage=S.unlock.big-1;renderCareer();};
+$('modeTt').onclick=()=>{audio();selMode='tt';selStage=S.unlock.tt-1;renderCareer();};
+$('startBtn').onclick=()=>{audio();newMatch(selMode,selStage);show('game');};
+$('trainBtn').onclick=()=>{audio();trainFrom='career';renderTrain();show('train');};
+$('trainBackBtn').onclick=()=>{audio();if(trainFrom==='end'){show('end');}else{renderCareer();show('career');}};
+$('careerBackBtn').onclick=()=>{audio();renderMenu();show('menu');};
+$('endCareerBtn').onclick=()=>{audio();selMode=M.mode;selStage=S.unlock[selMode]-1;M=null;hideBanner();renderCareer();show('career');};
+$('endTrainBtn').onclick=()=>{audio();trainFrom='end';renderTrain();show('train');};
+$('endRematchBtn').onclick=()=>{audio();newMatch(M.mode,M.stage);show('game');};
+
+/* ===== Цикл ===== */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.033,(now-last)/1000);last=now;
+  update(dt);draw();
+  requestAnimationFrame(loop);
+}
+renderMenu();updateHUD();show('menu');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

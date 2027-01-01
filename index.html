@@ -28,6 +28,29 @@
     @media (orientation:landscape){ .sideBar{display:flex} #bottomBar{display:none!important} }
     @media (orientation:portrait){ .sideBar{display:none!important} #bottomBar{display:flex} }
   }
+  @media (pointer:coarse){
+    html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+    #wrap{display:flex;flex-direction:column;height:100dvh;min-height:0;padding:4px}
+    #hint{display:none}
+    #topbar{margin-bottom:4px;gap:6px}
+    #catalogBtn{padding:6px 10px;font-size:13px}
+    #hud{font-size:12.5px;gap:6px;min-width:0}
+    .pill{padding:5px 9px;overflow:hidden;text-overflow:ellipsis}
+    .iconBtn{padding:6px 9px}
+  }
+  @media (pointer:coarse) and (orientation:landscape){
+    #topbar{flex-wrap:nowrap}
+    #hud{flex-wrap:nowrap}
+    #hudMode{max-width:230px}
+    #hudScore{max-width:265px}
+    #playRow{flex:1;min-height:0;align-items:center}
+    #stageWrap{flex:1;max-width:calc((100dvh - 52px)*16/9)}
+    .pad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px)}
+    .hitBtn{width:76px;height:76px}
+  }
+  @media (pointer:coarse) and (orientation:portrait){
+    #bottomBar{margin-top:auto}
+  }
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,20,12,.78);z-index:5;padding:10px;overflow-y:auto}
   .hidden{display:none!important}
   .panel{background:linear-gradient(160deg,#0e3524,#082416);border:2px solid #35a06b;border-radius:18px;padding:16px 18px;max-width:700px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:100%;overflow-y:auto}

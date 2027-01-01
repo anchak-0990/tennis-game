@@ -19,10 +19,13 @@
   #banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);border:1px solid #4ade80;color:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:clamp(12px,2.4vw,17px);pointer-events:none;z-index:4;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
   .sideBar{display:none;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 6px;min-width:76px}
   #bottomBar{display:none;background:#000;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-radius:0 0 14px 14px}
-  .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
-  .pad button,.hitBtn{touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid #2e7d5b;background:#0d2b1e;color:#fff;border-radius:14px;font-weight:900;cursor:pointer}
-  .pad button{font-size:20px}
-  .pad button:active,.hitBtn:active{background:#16a34a}
+  .joyWrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .joy{position:relative;width:118px;height:118px;border-radius:50%;border:2px solid #2e7d5b;background:radial-gradient(circle at 50% 50%,#14532d 0 34%,#0d2b1e 35% 68%,#071a10 100%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;flex:0 0 auto}
+  .joyKnob{position:absolute;left:50%;top:50%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#86efac,#16a34a 70%);border:2px solid #bbf7d0;box-shadow:0 4px 12px rgba(0,0,0,.55);transform:translate(-50%,-50%);pointer-events:none}
+  .joy.snap .joyKnob{transition:transform .13s ease-out}
+  .joyLbl{font-size:11px;color:#9fd8ba;font-weight:700;text-align:center;line-height:1.25}
+  .hitBtn{touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid #2e7d5b;background:#0d2b1e;color:#fff;border-radius:14px;font-weight:900;cursor:pointer}
+  .hitBtn:active{filter:brightness(1.15)}
   .hitBtn{width:84px;height:84px;border-radius:50%;font-size:16px;background:linear-gradient(180deg,#facc15,#eab308);color:#422006;border-color:#fde047}
   @media (pointer:coarse), (max-width:900px){
     @media (orientation:landscape){ .sideBar{display:flex} #bottomBar{display:none!important} }
@@ -45,11 +48,12 @@
     #hudScore{max-width:265px}
     #playRow{flex:1;min-height:0;align-items:center}
     #stageWrap{flex:1;max-width:calc((100dvh - 52px)*16/9)}
-    .pad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px)}
+    .joy{width:112px;height:112px}
     .hitBtn{width:76px;height:76px}
   }
   @media (pointer:coarse) and (orientation:portrait){
     #bottomBar{margin-top:auto}
+    .joy{width:128px;height:128px}
   }
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,20,12,.78);z-index:5;padding:10px;overflow-y:auto}
   .hidden{display:none!important}
@@ -96,10 +100,7 @@
 
   <div id="playRow">
     <div class="sideBar" id="leftBar">
-      <div class="pad">
-        <span></span><button data-k="up">▲</button><span></span>
-        <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
-      </div>
+      <div class="joyWrap"><div class="joy" aria-label="Джойстик руху"><div class="joyKnob"></div></div><div class="joyLbl">🕹 рух</div></div>
     </div>
     <div id="stageWrap">
       <canvas id="cv" width="960" height="540"></canvas>
@@ -113,7 +114,7 @@
           <button class="bigBtn" id="continueBtn">▶ ПРОДОВЖИТИ</button>
           <button class="ghostBtn" id="restartBtn">↺ ЗАНОВО</button>
           <div class="help">
-            <b>Як грати простими словами:</b> біжи до м'яча (WASD або стрілки), бий пробілом.
+            <b>Як грати простими словами:</b> біжи до м'яча (WASD або стрілки; на телефоні — джойстик ліворуч, далі від центру = швидше), бий пробілом або кнопкою УДАР праворуч.
             М'яч має перелетіти сітку й відскочити на половині суперника всередині ліній.
             Два відскоки на твоїй половині — очко супернику. Попадання в сітку або за лінії (аут) — теж очко супернику.
             На подачі натисни удар, щоб підкинути м'яч, і ще раз — коли позначка в зеленій зоні.
@@ -171,14 +172,11 @@
     </div>
   </div>
   <div id="bottomBar">
-    <div class="pad">
-      <span></span><button data-k="up">▲</button><span></span>
-      <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
-    </div>
+    <div class="joyWrap"><div class="joy" aria-label="Джойстик руху"><div class="joyKnob"></div></div><div class="joyLbl">🕹 рух</div></div>
     <button class="hitBtn" data-k="hit">УДАР</button>
   </div>
-  <p id="hint">⌨️ Рух: WASD або стрілки • Удар/подача: пробіл (дублі: J, Enter) • Пауза: P або Esc.
-  Стрілкою вліво/вправо під час удару цілишся в кут, вгору — глибше й сильніше, вниз — коротше й безпечніше.</p>
+  <p id="hint">⌨️ Рух: WASD або стрілки, на телефоні — джойстик (далі від центру = швидше, відпустив = стоп) • Удар/подача: пробіл (дублі: J, Enter) або кнопка УДАР • Пауза: P або Esc.
+  Під час удару тримай напрям вліво/вправо (клавішу або помітний нахил джойстика) — цілишся в кут, вгору — глибше й сильніше, вниз — коротше й безпечніше.</p>
 </div>
 <script>
 "use strict";
@@ -231,6 +229,17 @@ const sndHit=()=>beep(190,0.09,'triangle',0.14),sndBounce=()=>beep(320,0.05,'sin
 let screen='menu',selMode='big',selStage=0,paused=false,restartArm=false,trainFrom='career';
 let M=null;
 const keys={};
+/* Аналоговий джойстик (телефон): напрям і сила, мертва зона 15% радіуса.
+   Повний нахил = та сама швидкість, що зі стрілками; частковий — пропорційно повільніше. */
+const joy={x:0,y:0,mag:0};
+function joyVector(dx,dy,r){const d=Math.hypot(dx,dy);if(!d||d/r<0.15)return{x:0,y:0,mag:0};
+  const mag=Math.min(1,(d/r-0.15)/0.85);return{x:dx/d*mag,y:dy/d*mag,mag};}
+/* Ефективний вектор руху: клавіші (магнітуда 1, як раніше) або джойстик. Нуль вводу = нуль руху. */
+function inputVec(){
+  const dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+  if(dx||dy){const n=Math.hypot(dx,dy);return{x:dx/n,y:dy/n,mag:1};}
+  return joy;
+}
 function court(){return MODES[M?M.mode:selMode].court;}
 function playerSpeed(){return 335*(1+0.04*S.stats.legs);}
 function banner(t,ms){const b=$('banner');b.textContent=t;b.classList.remove('hidden');clearTimeout(banner._t);if(ms)banner._t=setTimeout(()=>b.classList.add('hidden'),ms);}
@@ -380,7 +389,7 @@ function aimSigma(quality){
 }
 function playerShot(quality){
   const c=court(),st=STAGES[M.stage];
-  const left=keys.left,right=keys.right,up=keys.up,down=keys.down;
+  const v=inputVec(),left=v.x<-0.35,right=v.x>0.35,up=v.y<-0.35,down=v.y>0.35; // цілення: клавіша або помітний нахил джойстика
   let tx=480+(left?-1:right?1:(M.ai.x<480?0.55:-0.55))*((c.x1-c.x0)/2-46);
   let ty,spd;
   if(M.mode==='big'){ty=up?c.y0+34:down?c.svcY0-26:(c.y0+c.svcY0)/2;spd=st.ball+70;}
@@ -438,7 +447,7 @@ function doServe(who,quality){
   }
   const box=serveTargetBox(who);
   let tx=box.cx,ty=box.cy;
-  if(who===0){if(keys.left)tx-=52;if(keys.right)tx+=52;}
+  if(who===0){const v=inputVec();if(v.x<-0.35)tx-=52;else if(v.x>0.35)tx+=52;}
   else tx+=rnd(-52,52);
   const sig=(quality==='perfect'?10:quality==='good'?30:66)*(who===0?(1-0.045*S.stats.serve):1)*(second?0.55:1);
   tx+=gauss()*sig;ty+=gauss()*sig*0.62;
@@ -564,8 +573,8 @@ function updateAI(dt){
 function updatePlayer(dt){
   const c=court(),p=M.player;
   p.swing=Math.max(0,p.swing-dt);p.cool=Math.max(0,p.cool-dt);
-  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
-  if(dx||dy){const n=Math.hypot(dx,dy),s=playerSpeed()*dt;p.x+=dx/n*s;p.y+=dy/n*s;}
+  const v=inputVec(); // v.mag: 1 = повна швидкість (клавіші/повний нахил), менше = повільніше, 0 = стоїть
+  if(v.mag>0){const s=playerSpeed()*v.mag*dt;p.x+=v.x/v.mag*s;p.y+=v.y/v.mag*s;}
   p.x=clamp(p.x,c.x0-70,c.x1+70);
   p.y=clamp(p.y,c.netY+16,c.y1+52);
 }
@@ -754,14 +763,32 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
 document.querySelectorAll('[data-k]').forEach(btn=>{
-  const k=btn.dataset.k;
-  const on=e=>{e.preventDefault();audio();if(k==='hit')tryHit();else keys[k]=true;};
-  const off=e=>{e.preventDefault();if(k!=='hit')keys[k]=false;};
-  btn.addEventListener('pointerdown',on);
-  btn.addEventListener('pointerup',off);
-  btn.addEventListener('pointerleave',off);
-  btn.addEventListener('pointercancel',off);
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();audio();tryHit();});
 });
+/* Джойстики (горизонтальна й вертикальна смуги): pointer events — дотик і миша.
+   Ручка йде за пальцем у межах основи, при відпусканні повертається в центр. */
+document.querySelectorAll('.joy').forEach(el=>{
+  const knob=el.querySelector('.joyKnob');let pid=null;
+  const setKnob=(ox,oy)=>{knob.style.transform='translate(calc(-50% + '+ox+'px),calc(-50% + '+oy+'px))';};
+  const update=e=>{
+    const r=el.getBoundingClientRect(),rad=r.width/2;
+    const dx=e.clientX-(r.left+rad),dy=e.clientY-(r.top+rad),d=Math.hypot(dx,dy);
+    const v=joyVector(dx,dy,rad);joy.x=v.x;joy.y=v.y;joy.mag=v.mag;
+    const off=d>0?Math.min(d,rad)*0.52/d:0;setKnob(dx*off,dy*off);
+  };
+  const reset=()=>{pid=null;joy.x=0;joy.y=0;joy.mag=0;el.classList.add('snap');setKnob(0,0);};
+  el.addEventListener('pointerdown',e=>{
+    if(pid!==null)return;e.preventDefault();audio();pid=e.pointerId;
+    try{el.setPointerCapture(pid);}catch(err){}
+    el.classList.remove('snap');update(e);
+  });
+  el.addEventListener('pointermove',e=>{if(e.pointerId===pid){e.preventDefault();update(e);}});
+  el.addEventListener('pointerup',e=>{if(e.pointerId===pid)reset();});
+  el.addEventListener('pointercancel',e=>{if(e.pointerId===pid)reset();});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.x=0;joy.y=0;joy.mag=0;
+  document.querySelectorAll('.joyKnob').forEach(k=>k.style.transform='translate(-50%,-50%)');});
 function togglePause(){
   if(screen!=='game'||!M||M.over)return;
   paused=!paused;
@@ -769,7 +796,7 @@ function togglePause(){
     $('pauseInfo').innerHTML='<b>'+MODES[M.mode].label+' • '+STAGES[M.stage].name+'</b><br>Рахунок: '+scoreText()+
       '<br>Тренування: 🦵 '+S.stats.legs+'/10 • 💥 '+S.stats.power+'/10 • 🎯 '+S.stats.acc+'/10 • 🚀 '+S.stats.serve+'/10'+
       '<br>'+MODES[M.mode].rules+
-      '<br>Рух: WASD/стрілки. Удар: пробіл, J або Enter. Цілення: тримай ◀ ▶ під час удару, ▲ — глибше, ▼ — коротше.';
+      '<br>Рух: WASD/стрілки або джойстик ліворуч (далі від центру = швидше). Удар: пробіл, J, Enter або кнопка УДАР. Цілення під час удару: напрям вліво/вправо — у кут, вгору — глибше, вниз — коротше (клавіші або помітний нахил джойстика).';
     show('pause');screen='game';
   }else{show('game');}
 }

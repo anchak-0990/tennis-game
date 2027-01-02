@@ -124,7 +124,7 @@
 
       <div class="overlay hidden" id="careerOv">
         <div class="panel">
-          <h2>🏆 Кар'єра</h2>
+          <h2>🏆 Спорт</h2>
           <div class="modeGrid">
             <button class="modeBtn" id="modeBig">🎾 Великий теніс<small>Корт, гейми 15–30–40, сет до 4 геймів, дві подачі</small></button>
             <button class="modeBtn" id="modeTt">🏓 Настільний теніс<small>Стіл, партії до 11 очок, подача міняється кожні 2 очки</small></button>
@@ -161,7 +161,7 @@
         <div class="panel">
           <h2 id="endTitle"></h2>
           <p class="sub" id="endText"></p>
-          <button class="bigBtn" id="endCareerBtn">🏆 До кар'єри</button>
+          <button class="bigBtn" id="endCareerBtn">🏆 До спорту</button>
           <button class="ghostBtn" id="endTrainBtn">💪 Тренування</button>
           <button class="ghostBtn" id="endRematchBtn">↺ Реванш</button>
         </div>
@@ -186,7 +186,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 
-/* ===== Дані: етапи кар'єри (цифри чесні: швидкість, помилки, глядачі) ===== */
+/* ===== Дані: етапи спорту (цифри чесні: швидкість, помилки, глядачі) ===== */
 const STAGES=[
  {name:'Двір / шкільний корт',short:'Двір',opp:'Остап',oppFull:'Остап, сусід по двору',aud:12, aiSpeed:252,aiErr:0.30,serveErr:0.30,ball:430,reward:70},
  {name:'Міський турнір',short:'Місто',opp:'Марко',oppFull:'Марко з міської секції',aud:120,aiSpeed:302,aiErr:0.26,serveErr:0.24,ball:470,reward:110},
@@ -596,7 +596,7 @@ function updateBallVisual(dt){const b=M.ball;if(b.z>0||b.vz>0){b.x+=b.vx*dt*0.4;
 
 /* ===== Малювання ===== */
 function drawAudience(st){
-  // На екрані частина глядачів; чесна цифра — у підписі етапу й кар'єрі
+  // На екрані частина глядачів; чесна цифра — у підписі етапу й спорту
   const visual=[12,60,140,230,320][M?M.stage:selStage];
   const cols=['#fbbf24','#60a5fa','#f472b6','#a7f3d0','#e5e7eb','#fca5a5'];
   let seed=7;const srnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
